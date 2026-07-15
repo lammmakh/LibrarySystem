@@ -1,13 +1,38 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
-class Book
+// Interface
+interface IDisplayable
 {
-    public string Title { get; set; }
-    public string Author { get; set; }
-
-    public int Year { get; set; }
-
+    void DisplayInfo();
 }
+
+// Parent Class
+class LibraryItem
+{
+    public string Title;
+    public int Year;
+
+    public virtual void DisplayInfo()
+    {
+        Console.WriteLine("Title: " + Title);
+        Console.WriteLine("Year: " + Year);
+    }
+}
+
+// Child Class
+class Book : LibraryItem, IDisplayable
+{
+    public string Author;
+
+    public override void DisplayInfo()
+    {
+        Console.WriteLine("Title: " + Title);
+        Console.WriteLine("Author: " + Author);
+        Console.WriteLine("Year: " + Year);
+    }
+}
+
 class Program
 {
     static List<Book> books = new List<Book>();
@@ -71,8 +96,19 @@ class Program
         Console.Write("Enter author name: ");
         book.Author = Console.ReadLine();
 
-        Console.Write("Enter publishing year: ");
-        book.Year = Convert.ToInt32(Console.ReadLine());
+        while (true)
+        {
+            try
+            {
+                Console.Write("Enter publishing year: ");
+                book.Year = Convert.ToInt32(Console.ReadLine());
+                break;
+            }
+            catch (FormatException)
+            {
+                Console.WriteLine("Invalid input. Please enter a valid year.");
+            }
+        }
 
         books.Add(book);
 
@@ -92,9 +128,11 @@ class Program
 
         for (int i = 0; i < books.Count; i++)
         {
-            Console.WriteLine((i + 1) + ". " + books[i].Title);
-            Console.WriteLine("   Author: " + books[i].Author);
-            Console.WriteLine("   Year: " + books[i].Year);
+            Console.WriteLine("Book Number: " + (i + 1));
+
+            IDisplayable item = books[i];
+            item.DisplayInfo();
+
             Console.WriteLine();
         }
     }
@@ -114,9 +152,10 @@ class Program
             if (book.Title.ToLower().Contains(searchTitle.ToLower()))
             {
                 Console.WriteLine("\nBook Found:");
-                Console.WriteLine("Title: " + book.Title);
-                Console.WriteLine("Author: " + book.Author);
-                Console.WriteLine("Year: " + book.Year);
+
+                LibraryItem item = book;
+                item.DisplayInfo();
+
                 found = true;
             }
         }
@@ -140,17 +179,24 @@ class Program
 
         ShowBooks();
 
-        Console.Write("Enter book number to delete: ");
-        int bookNumber = Convert.ToInt32(Console.ReadLine());
+        try
+        {
+            Console.Write("Enter book number to delete: ");
+            int bookNumber = Convert.ToInt32(Console.ReadLine());
 
-        if (bookNumber >= 1 && bookNumber <= books.Count)
-        {
-            books.RemoveAt(bookNumber - 1);
-            Console.WriteLine("Book deleted successfully.");
+            if (bookNumber >= 1 && bookNumber <= books.Count)
+            {
+                books.RemoveAt(bookNumber - 1);
+                Console.WriteLine("Book deleted successfully.");
+            }
+            else
+            {
+                Console.WriteLine("Invalid book number.");
+            }
         }
-        else
+        catch (FormatException)
         {
-            Console.WriteLine("Invalid book number.");
+            Console.WriteLine("Invalid input. Please enter a number.");
         }
     }
 }
